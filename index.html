@@ -522,6 +522,11 @@
       .hero-copy { font-size: 14px; }
       .btn-line, .btn-coral, .btn-cta { font-size: 13px; }
     }
+
+    /* 紹介動画(2026-12-22) */
+    .tool-video { padding: 4px 24px 20px; text-align: center; }
+    .tool-video video { width: 100%; max-width: 360px; height: auto; aspect-ratio: 4 / 5; border-radius: 16px; border: 1px solid var(--border); background: #f7f5f2; }
+    .tool-video-note { font-size: 12px; color: var(--muted); margin-top: 6px; }
   </style>
 </head>
 <body>
@@ -639,6 +644,12 @@
           <li><span class="feat-num">03</span>テーマを入れると、AIが投稿案を作る。伸びた投稿はテンプレに保存して使い回せる</li>
           <li><span class="feat-num">04</span>複数アカウントも1シートで管理。切り替え不要</li>
         </ul>
+        <div class="tool-video">
+          <video id="entsuruVideo" src="https://entsumu-ai.github.io/entsuru-icon/ad/entsuru-ad-20261222.mp4" poster="./entsuru-ad-poster.jpg"
+                 width="720" height="900" muted playsinline controls preload="none"
+                 aria-label="えんつ〜るの使い方を紹介する26秒の動画（音声なし）"></video>
+          <p class="tool-video-note">26秒・音は出ません</p>
+        </div>
         <div class="tool-card-foot">
           <a href="https://brain-market.com/u/entsumu/a/bxMjNzMjMgoTZsNWa0JXY"
              target="_blank" rel="noopener noreferrer"
@@ -781,5 +792,23 @@
     <div class="footer-copy">&copy; 2026 Entsumu. All rights reserved.</div>
   </footer>
 
+  <script>
+    // 動画の置き場所はGitHub Pages(Cloudflare Pagesは範囲指定の配信に対応せず、iPhoneで再生できないおそれがあるため)
+    // 紹介動画: 画面に入ったら音なしで再生し、外れたら止める。GA4へは再生と最後まで見た時に1回ずつ送る
+    (function () {
+      var v = document.getElementById('entsuruVideo'); if (!v) return;
+      var sent = {}, auto = false, userPaused = false;
+      function send(n) { if (sent[n]) return; sent[n] = true; gtag('event', n, { event_category: 'engagement', event_label: 'lp_entsuru_ad' }); }
+      v.addEventListener('playing', function () { userPaused = false; send('ad_video_play'); });
+      v.addEventListener('ended', function () { send('ad_video_complete'); });
+      v.addEventListener('pause', function () { if (!auto) userPaused = true; auto = false; });
+      if (!('IntersectionObserver' in window) || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      new IntersectionObserver(function (es) {
+        var on = es[es.length - 1].isIntersecting;
+        if (on && v.paused && !v.ended && !userPaused) { var p = v.play(); if (p) p.catch(function () {}); }
+        else if (!on && !v.paused) { auto = true; v.pause(); }
+      }, { threshold: 0.5 }).observe(v);
+    })();
+  </script>
 </body>
 </html>
